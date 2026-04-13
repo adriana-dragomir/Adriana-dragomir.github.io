@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weltbilder im Wandel – Geo & Heliozentrisch</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --space: #03060f; --deep: #070d1f; --mid: #0d1a35;
+    --gold: #c9a227; --gold-light: #f0c84a; --silver: #b8c8e8;
+    --white: #eef2ff; --accent: #4a7fc1; --accent2: #7b4fa6;
+    --sun: #ffd700; --earth: #2e86ab; --mars: #c1440e;
+    --venus: #e8a87c; --mercury: #9e9e9e; --jupiter: #c88b3a;
+    --saturn: #e4d191; --moon: #d0d0d0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--space); color:var(--white); font-family:'Crimson Pro',Georgia,serif; font-size:18px; line-height:1.7; overflow-x:hidden; }
+  #starfield { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(3,6,15,0.85); backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(201,162,39,0.3);
+    padding:0 2rem; display:flex; align-items:center; justify-content:space-between; height:60px;
+  }
+  .nav-logo { font-family:'Cinzel',serif; font-size:0.85rem; color:var(--gold); letter-spacing:0.2em; text-transform:uppercase; }
+  .nav-links { display:flex; gap:2rem; list-style:none; }
+  .nav-links a { font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.15em; color:var(--silver); text-decoration:none; text-transform:uppercase; transition:color 0.3s; }
+  .nav-links a:hover { color:var(--gold-light); }
+  section { position:relative; z-index:1; min-height:100vh; padding:100px 2rem 60px; }
+  .container { max-width:1100px; margin:0 auto; }
+  #hero { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-top:80px; }
+  .hero-eyebrow { font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.35em; color:var(--gold); text-transform:uppercase; margin-bottom:1.5rem; opacity:0; animation:fadeUp 1s 0.3s forwards; }
+  .hero-title { font-family:'Cinzel',serif; font-size:clamp(2.8rem,7vw,6rem); font-weight:900; line-height:1.05; background:linear-gradient(135deg,var(--white) 0%,var(--gold-light) 50%,var(--gold) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:1.5rem; opacity:0; animation:fadeUp 1s 0.5s forwards; }
+  .hero-subtitle { font-size:1.25rem; color:var(--silver); font-style:italic; max-width:600px; opacity:0; animation:fadeUp 1s 0.7s forwards; margin-bottom:3rem; }
+  .scroll-hint { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.25em; color:rgba(201,162,39,0.6); text-transform:uppercase; opacity:0; animation:fadeUp 1s 1.2s forwards; margin-top:2rem; }
+  .scroll-arrow { display:block; margin:0.5rem auto 0; width:1px; height:40px; background:linear-gradient(to bottom,rgba(201,162,39,0.6),transparent); animation:pulse 2s infinite; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+  .section-header { text-align:center; margin-bottom:4rem; }
+  .section-tag { font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.3em; color:var(--gold); text-transform:uppercase; display:block; margin-bottom:1rem; }
+  .section-title { font-family:'Cinzel',serif; font-size:clamp(1.8rem,4vw,3rem); font-weight:600; color:var(--white); margin-bottom:1rem; }
+  .section-line { width:60px; height:2px; background:linear-gradient(to right,transparent,var(--gold),transparent); margin:1rem auto 0; }
+  #modelle { background:radial-gradient(ellipse at 50% 0%,#0d1a35 0%,var(--space) 70%); }
+  .models-grid { display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:start; }
+  .model-card { background:rgba(13,26,53,0.6); border:1px solid rgba(201,162,39,0.2); border-radius:16px; padding:2rem; text-align:center; display:flex; flex-direction:column; }
+  .model-title { font-family:'Cinzel',serif; font-size:1.1rem; color:var(--gold-light); margin-bottom:0.4rem; letter-spacing:0.05em; }
+  .model-subtitle { font-size:0.85rem; color:var(--silver); font-style:italic; margin-bottom:1.5rem; }
+  .orbit-canvas { position:relative; width:300px; height:300px; margin:0 auto 1.5rem; }
+  .orbit-ring { position:absolute; border:1px solid rgba(184,200,232,0.15); border-radius:50%; top:50%; left:50%; transform:translate(-50%,-50%); }
+  .geo-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:22px; height:22px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#6db3d4,var(--earth)); box-shadow:0 0 12px rgba(46,134,171,0.7); z-index:10; }
+  .helio-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:30px; height:30px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff5a0,var(--sun)); box-shadow:0 0 20px rgba(255,215,0,0.8),0 0 40px rgba(255,165,0,0.4); z-index:10; }
+  .planet-dot { position:absolute; border-radius:50%; transform:translate(-50%,-50%); z-index:5; transition:box-shadow 0.3s; }
+  .planet-dot:hover { box-shadow:0 0 16px currentColor !important; cursor:pointer; }
+  .model-desc { font-size:0.95rem; color:var(--silver); line-height:1.6; text-align:left; }
+  .model-desc strong { color:var(--gold-light); }
+  .controls { display:flex; align-items:center; justify-content:center; gap:1rem; margin-top:1rem; }
+  .ctrl-btn { background:rgba(201,162,39,0.15); border:1px solid rgba(201,162,39,0.4); color:var(--gold-light); padding:0.4rem 1rem; border-radius:20px; font-family:'Crimson Pro',serif; font-size:0.85rem; cursor:pointer; transition:all 0.2s; }
+  .ctrl-btn:hover { background:rgba(201,162,39,0.3); }
+  .ctrl-btn.active { background:rgba(201,162,39,0.35); border-color:var(--gold); }
+  
+  
+  
+  
+  #timeline { background:linear-gradient(180deg,var(--space) 0%,#0a0f22 100%); }
+  .timeline-wrapper { position:relative; padding:2rem 0; }
+  .timeline-axis { position:absolute; left:50%; top:0; bottom:0; width:2px; background:linear-gradient(to bottom,transparent,var(--gold),var(--gold),transparent); transform:translateX(-50%); }
+  .tl-item { display:grid; grid-template-columns:1fr 60px 1fr; gap:0; margin-bottom:3rem; opacity:0; transition:opacity 0.6s,transform 0.6s; }
+  .tl-item.visible { opacity:1; }
+  .tl-item:nth-child(odd) .tl-content { transform:translateX(30px); }
+  .tl-item:nth-child(even) .tl-content { transform:translateX(-30px); }
+  .tl-item.visible .tl-content { transform:translateX(0) !important; }
+  .tl-left { text-align:right; padding-right:2rem; display:flex; flex-direction:column; justify-content:center; }
+  .tl-right { text-align:left; padding-left:2rem; display:flex; flex-direction:column; justify-content:center; }
+  .tl-center { display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; }
+  .tl-dot { width:16px; height:16px; border-radius:50%; border:2px solid var(--gold); background:var(--space); position:relative; z-index:2; cursor:pointer; transition:all 0.3s; }
+  .tl-dot:hover, .tl-dot.active { background:var(--gold); box-shadow:0 0 16px var(--gold); }
+  .tl-content { background:rgba(13,26,53,0.7); border:1px solid rgba(201,162,39,0.2); border-radius:12px; padding:1.2rem 1.5rem; transition:border-color 0.3s,transform 0.6s; cursor:pointer; }
+  .tl-content:hover { border-color:rgba(201,162,39,0.5); }
+  .tl-year { font-family:'Cinzel',serif; font-size:0.8rem; color:var(--gold); letter-spacing:0.1em; display:block; margin-bottom:0.3rem; }
+  .tl-name { font-family:'Cinzel',serif; font-size:1rem; color:var(--white); margin-bottom:0.5rem; }
+  .tl-text { font-size:0.9rem; color:var(--silver); line-height:1.5; }
+  .tl-tag { display:inline-block; margin-top:0.7rem; padding:0.2rem 0.8rem; border-radius:20px; font-size:0.75rem; font-family:'Cinzel',serif; letter-spacing:0.08em; }
+  .tag-geo { background:rgba(74,127,193,0.2); border:1px solid var(--accent); color:var(--accent); }
+  .tag-helio { background:rgba(201,162,39,0.15); border:1px solid var(--gold); color:var(--gold-light); }
+  .tag-both { background:rgba(123,79,166,0.2); border:1px solid var(--accent2); color:#b084d8; }
+  .tl-detail { max-height:0; overflow:hidden; transition:max-height 0.4s ease; font-size:0.88rem; color:var(--silver); line-height:1.6; }
+  .tl-detail.open { max-height:300px; }
+  .tl-detail p { margin-top:0.7rem; padding-top:0.7rem; border-top:1px solid rgba(201,162,39,0.15); }
+  #vergleich { background:radial-gradient(ellipse at 50% 100%,#0d1a35 0%,var(--space) 70%); }
+  .compare-tabs { display:flex; justify-content:center; gap:1rem; margin-bottom:2.5rem; }
+  .tab-btn { font-family:'Cinzel',serif; font-size:0.8rem; letter-spacing:0.1em; padding:0.6rem 1.5rem; border-radius:30px; border:1px solid rgba(201,162,39,0.3); background:transparent; color:var(--silver); cursor:pointer; transition:all 0.3s; }
+  .tab-btn:hover, .tab-btn.active { background:rgba(201,162,39,0.2); border-color:var(--gold); color:var(--gold-light); }
+  .compare-table { width:100%; border-collapse:separate; border-spacing:0 8px; display:none; }
+  .compare-table.active { display:table; }
+  .compare-table th { font-family:'Cinzel',serif; font-size:0.85rem; letter-spacing:0.1em; padding:1rem 1.5rem; text-align:center; border-bottom:2px solid rgba(201,162,39,0.4); }
+  .th-aspect { color:var(--silver); text-align:left; }
+  .th-geo { color:var(--accent); }
+  .th-helio { color:var(--gold-light); }
+  .compare-table td { padding:1rem 1.5rem; background:rgba(13,26,53,0.5); border-top:1px solid rgba(201,162,39,0.05); border-bottom:1px solid rgba(201,162,39,0.05); vertical-align:top; font-size:0.95rem; transition:background 0.2s; }
+  .compare-table tr:hover td { background:rgba(13,26,53,0.9); }
+  .compare-table td:first-child { font-family:'Cinzel',serif; font-size:0.8rem; letter-spacing:0.08em; color:var(--gold); border-radius:8px 0 0 8px; border-left:2px solid rgba(201,162,39,0.2); }
+  .compare-table td:last-child { border-radius:0 8px 8px 0; border-right:2px solid rgba(201,162,39,0.2); }
+  .geo-cell { color:#9bbfdf; }
+  .helio-cell { color:#e8d5a3; }
+  .summary-cards { display:none; grid-template-columns:1fr 1fr; gap:2rem; margin-top:3rem; }
+  .summary-cards.active { display:grid; }
+  .sum-card { background:rgba(13,26,53,0.6); border-radius:14px; padding:2rem; }
+  .sum-card.geo-card { border:1px solid rgba(74,127,193,0.4); }
+  .sum-card.helio-card { border:1px solid rgba(201,162,39,0.4); }
+  .sum-card h3 { font-family:'Cinzel',serif; font-size:1rem; margin-bottom:1rem; }
+  .sum-card.geo-card h3 { color:var(--accent); }
+  .sum-card.helio-card h3 { color:var(--gold-light); }
+  .sum-card ul { list-style:none; padding:0; }
+  .sum-card ul li { padding:0.4rem 0; border-bottom:1px solid rgba(255,255,255,0.05); font-size:0.9rem; color:var(--silver); }
+  .sum-card ul li::before { content:"→ "; color:var(--gold); }
+  #quiz { background:linear-gradient(180deg,var(--space) 0%,#080e20 100%); }
+  .quiz-card { background:rgba(13,26,53,0.7); border:1px solid rgba(201,162,39,0.2); border-radius:16px; padding:2rem 2.5rem; margin-bottom:1.5rem; transition:border-color 0.3s; }
+  .quiz-card.correct { border-color:#4caf50; background:rgba(76,175,80,0.08); }
+  .quiz-card.wrong { border-color:#e53935; background:rgba(229,57,53,0.08); }
+  .quiz-q-num { font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.2em; color:var(--gold); text-transform:uppercase; margin-bottom:0.6rem; display:block; }
+  .quiz-question { font-size:1.05rem; color:var(--white); margin-bottom:1.2rem; }
+  .quiz-options { display:grid; gap:0.6rem; }
+  .quiz-opt { background:rgba(7,13,31,0.6); border:1px solid rgba(184,200,232,0.15); border-radius:8px; padding:0.7rem 1.1rem; font-family:'Crimson Pro',serif; font-size:0.95rem; color:var(--silver); cursor:pointer; text-align:left; transition:all 0.2s; }
+  .quiz-opt:hover:not(:disabled) { border-color:rgba(201,162,39,0.5); color:var(--white); background:rgba(201,162,39,0.08); }
+  .quiz-opt.correct-ans { border-color:#4caf50; color:#81c784; background:rgba(76,175,80,0.12); }
+  .quiz-opt.wrong-ans { border-color:#e53935; color:#ef9a9a; background:rgba(229,57,53,0.12); }
+  .quiz-opt:disabled { cursor:default; }
+  .quiz-tf { display:flex; gap:1rem; }
+  .quiz-tf .quiz-opt { flex:1; text-align:center; font-size:1rem; }
+  .quiz-feedback { margin-top:0.8rem; font-size:0.9rem; font-style:italic; min-height:1.2rem; }
+  .quiz-feedback.ok { color:#81c784; }
+  .quiz-feedback.err { color:#ef9a9a; }
+  .quiz-score-box { display:none; text-align:center; padding:3rem 2rem; background:rgba(13,26,53,0.7); border:1px solid rgba(201,162,39,0.3); border-radius:16px; margin-top:2rem; }
+  .quiz-score-box.show { display:block; }
+  .score-num { font-family:'Cinzel',serif; font-size:4rem; font-weight:900; background:linear-gradient(135deg,var(--gold-light),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .score-label { font-family:'Cinzel',serif; font-size:0.9rem; letter-spacing:0.15em; color:var(--silver); text-transform:uppercase; margin-top:0.5rem; }
+  .score-msg { color:var(--silver); margin-top:1rem; font-style:italic; }
+  .kahoot-btn { display:inline-flex; align-items:center; gap:0.7rem; margin-top:2rem; background:linear-gradient(135deg,#46178f,#7b3fd8); color:white; font-family:'Cinzel',serif; font-size:0.9rem; letter-spacing:0.1em; padding:1rem 2.5rem; border-radius:50px; border:none; cursor:pointer; text-decoration:none; transition:all 0.3s; box-shadow:0 4px 20px rgba(123,63,216,0.4); }
+  .kahoot-btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(123,63,216,0.6); }
+  footer { position:relative; z-index:1; text-align:center; padding:3rem 2rem; border-top:1px solid rgba(201,162,39,0.15); color:rgba(184,200,232,0.5); font-size:0.85rem; font-style:italic; }
+  footer span { color:var(--gold); }
+  .tooltip { position:fixed; background:rgba(3,6,15,0.95); border:1px solid var(--gold); border-radius:8px; padding:0.6rem 1rem; font-size:0.85rem; color:var(--white); pointer-events:none; z-index:999; display:none; max-width:200px; }
+  .tooltip strong { color:var(--gold-light); display:block; }
+  @media(max-width:768px) {
+    .models-grid { grid-template-columns:1fr; }
+    .timeline-axis { left:24px; }
+    .tl-item { grid-template-columns:0 40px 1fr; }
+    .tl-left { display:none; }
+    .tl-right { padding-left:1.5rem; }
+    .tl-item:nth-child(even) .tl-content { transform:translateX(0); }
+    .summary-cards { grid-template-columns:1fr; }
+    nav { padding:0 1rem; }
+    .nav-links { gap:1rem; }
+  }
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+<div class="tooltip" id="tooltip"></div>
+<nav>
+  <div class="nav-logo">Weltbilder im Wandel</div>
+  <ul class="nav-links">
+    <li><a href="#modelle">Modelle</a></li>
+    <li><a href="#timeline">Zeitstrahl</a></li>
+    <li><a href="#vergleich">Vergleich</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="hero-eyebrow">Physik · Thema 1</div>
+  <h1 class="hero-title">Weltbilder<br>im Wandel</h1>
+  <p class="hero-subtitle">Gegenüberstellung des geozentrischen und heliozentrischen Weltbildes – von der Antike bis zur Neuzeit</p>
+  <div class="scroll-hint">Scroll um zu entdecken<span class="scroll-arrow"></span></div>
+</section>
+
+<section id="modelle">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Interaktive Simulation</span>
+      <h2 class="section-title">Die zwei Weltmodelle</h2>
+      <p style="color:var(--silver);font-style:italic;max-width:600px;margin:1rem auto;">Beobachte die animierten Planetenbewegungen beider Modelle – fahre über einen Planeten für mehr Infos.</p>
+      <div class="section-line"></div>
+    </div>
+    <div class="models-grid">
+      <div class="model-card">
+        <div class="model-title">Geozentrisches Weltbild</div>
+        <div class="model-subtitle">nach Claudius Ptolemäus (100–160 n. Chr.)</div>
+        <div class="orbit-canvas" id="geo-canvas">
+          <div class="geo-center" data-name="Erde" data-desc="Unbewegliches Zentrum des Universums"></div>
+        </div>
+        <div class="controls">
+          <button class="ctrl-btn active" onclick="setSpeed('geo',1,this)">Normal</button>
+          <button class="ctrl-btn" onclick="setSpeed('geo',3,this)">Schnell</button>
+          <button class="ctrl-btn" onclick="setSpeed('geo',0,this)">Pause</button>
+        </div>
+        <div class="model-desc" style="margin-top:1.2rem;">
+          <strong>Erde</strong> im Mittelpunkt des Universums. Mond, Sonne und Planeten bewegen sich auf <strong>Kristallkugeln (Sphären)</strong> um die Erde. Planeten auf Epizyklen und Deferent.
+        </div>
+        <a href="https://drive.google.com/file/d/1Q7XwAcA0ioHkK_C48V1a5lYif392lYM9/view?usp=share_link" target="_blank" style="display:inline-flex;align-items:center;gap:0.6rem;margin-top:1.2rem;background:rgba(201,162,39,0.15);border:1px solid rgba(201,162,39,0.4);color:var(--gold-light);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.1em;padding:0.7rem 1.3rem;border-radius:30px;text-decoration:none;">🎙️ Audio-Erklärung anhören</a>
+      </div>
+      <div class="model-card">
+        <div class="model-title">Heliozentrisches Weltbild</div>
+        <div class="model-subtitle">nach Johannes Kepler (1571–1630)</div>
+        <div class="orbit-canvas" id="helio-canvas">
+          <div class="helio-center" data-name="Sonne" data-desc="Zentrum des Planetensystems. In Ruhe – rotiert nur um sich selbst."></div>
+        </div>
+        <div class="controls">
+          <button class="ctrl-btn active" onclick="setSpeed('helio',1,this)">Normal</button>
+          <button class="ctrl-btn" onclick="setSpeed('helio',3,this)">Schnell</button>
+          <button class="ctrl-btn" onclick="setSpeed('helio',0,this)">Pause</button>
+        </div>
+        <div class="model-desc" style="margin-top:1.2rem;">
+          <strong>Sonne</strong> im Mittelpunkt des Planetensystems. Planeten bewegen sich auf <strong>elliptischen Bahnen</strong> um die Sonne. Mond umkreist die Erde.
+        </div>
+        <a href="https://drive.google.com/file/d/1h9KpTTNk2DMrNynteM6xcP6Op-TEqA8F/view?usp=share_link" target="_blank" style="display:inline-flex;align-items:center;gap:0.6rem;margin-top:1.2rem;background:rgba(201,162,39,0.15);border:1px solid rgba(201,162,39,0.4);color:var(--gold-light);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.1em;padding:0.7rem 1.3rem;border-radius:30px;text-decoration:none;">🎙️ Audio-Erklärung anhören</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="timeline">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Geschichte der Astronomie</span>
+      <h2 class="section-title">Zeitstrahl der Astronomen</h2>
+      <p style="color:var(--silver);font-style:italic;max-width:600px;margin:1rem auto;">Klicke auf einen Eintrag für mehr Details.</p>
+      <div class="section-line"></div>
+    </div>
+    <div class="timeline-wrapper">
+      <div class="timeline-axis"></div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-content" onclick="toggleDetail(this)">
+            <span class="tl-year">ca. 408–347 v. Chr.</span>
+            <div class="tl-name">Eudoxos von Knidos</div>
+            <div class="tl-text">Erstes mathematisches Modell des geozentrischen Weltbildes, basierend auf Ideen von Aristoteles.</div>
+            <span class="tl-tag tag-geo">Geozentrisch</span>
+            <div class="tl-detail"><p>Entwickelte das geozentrische Weltbild basierend auf Aristoteles (384–322 v. Chr.). Platon lehrte, dass alle innere Körper nach dem Vorbild der Kugel erschaffen wurden. Unbewegliche Erde als Mittelpunkt – Mond, Sonne und Planeten auf kreisförmigen Bahnen um die Erde.</p></div>
+          </div>
+        </div>
+        <div class="tl-center"><div class="tl-dot"></div></div>
+        <div class="tl-right"></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"></div>
+        <div class="tl-center"><div class="tl-dot"></div></div>
+        <div class="tl-right">
+          <div class="tl-content" onclick="toggleDetail(this)">
+            <span class="tl-year">310–230 v. Chr.</span>
+            <div class="tl-name">Aristarch von Samos</div>
+            <div class="tl-text">Vertreter des heliozentrischen Weltbildes – konnte sich jedoch nicht durchsetzen.</div>
+            <span class="tl-tag tag-helio">Heliozentrisch</span>
+            <div class="tl-detail"><p>Umstrittene Gottlosigkeit: da Erde als „Herd des Universums" (Kleanies) galt. Sein Weltbild konnte nicht durchgesetzt werden, trotz Abschätzung des Größenverhältnisses Sonne zu Mond.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-content" onclick="toggleDetail(this)">
+            <span class="tl-year">100–160 n. Chr.</span>
+            <div class="tl-name">Claudius Ptolemäus</div>
+            <div class="tl-text">Zusammenfassung des griechischen Weltbildes in der „Syntaxis Mathematicae" (Almagest).</div>
+            <span class="tl-tag tag-geo">Geozentrisch</span>
+            <div class="tl-detail"><p>Sternenkatalog und detaillierte Ausarbeitung des Ptolemäischen Weltbildes. Planeten auf Epizyklen (kleinen Kreisen) auf einem Deferent (großen Kreis) um die Erde. Ermöglichte relativ genaue Vorhersage der Planetenstellungen.</p></div>
+          </div>
+        </div>
+        <div class="tl-center"><div class="tl-dot"></div></div>
+        <div class="tl-right"></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"></div>
+        <div class="tl-center"><div class="tl-dot"></div></div>
+        <div class="tl-right">
+          <div class="tl-content" onclick="toggleDetail(this)">
+            <span class="tl-year">1473–1543</span>
+            <div class="tl-name">Nikolaus Kopernikus</div>
+            <div class="tl-text">Grundlegende Wende nach 1500-jährigem Bestehen des geozentrischen Weltbildes.</div>
+            <span class="tl-tag tag-helio">Heliozentrisch</span>
+            <div class="tl-detail"><p>Durch jahrelange Berechnungen entwickelte er das heliozentrische Weltbild, veröffentlicht in <em>„De revolutionibus orbium coelestium"</em>.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-content" onclick="toggleDetail(this)">
+            <span class="tl-year">1546–1601</span>
+            <div class="tl-name">Tycho de Brahe</div>
+            <div class="tl-text">Letzter Vertreter des geozentrischen Weltbildes – entwickelte ein Hybridmodell.</div>
+            <span class="tl-tag tag-both">Hybrid</span>
+            <div class="tl-detail"><p>Versuchte geo- und heliozentrisches Weltbild zu vereinen: Erde im Mittelpunkt, Merkur &amp; Venus um die Sonne, Sonne mitsamt Planeten um Erde. Mars, Jupiter, Saturn bewegen um Sonne → mit ihr um Erde. Planeten auf idealer Kreisbahn, nicht an Kristallkugeln.</p></div>
+          </div>
+        </div>
+        <div class="tl-center"><div class="tl-dot"></div></div>
+        <div class="tl-right"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="vergleich">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Gegenüberstellung</span>
+      <h2 class="section-title">Geo vs. Heliozentrisch</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="compare-tabs">
+      <button class="tab-btn active" onclick="showTab('table',this)">Vergleichstabelle</button>
+      <button class="tab-btn" onclick="showTab('summary',this)">Zusammenfassung</button>
+    </div>
+    <table class="compare-table active" id="tab-table">
+      <thead>
+        <tr>
+          <th class="th-aspect">Himmelskörper</th>
+          <th class="th-geo">🌍 Geozentrisch</th>
+          <th class="th-helio">☀️ Heliozentrisch</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Sonne</td><td class="geo-cell">Tägl./jährliche Kreisbewegungen v. Sphären, an welchen d. Sonne gebunden ist</td><td class="helio-cell">In Ruhe / Rotation um sich selbst</td></tr>
+        <tr><td>Erde</td><td class="geo-cell">In Ruhe, Weltzentrum</td><td class="helio-cell">Tägl. Rotation, jährl. Ellipsenbewegung</td></tr>
+        <tr><td>Mond</td><td class="geo-cell">Tägl./monatl. Kreisbewegung um d. Erde</td><td class="helio-cell">Monatl. Ellipsenbewegung um Erde mit großer Abweichung</td></tr>
+        <tr><td>Planeten</td><td class="geo-cell">Tägl. spezifische Kreisbewegungen v. mehreren Sphären um d. Erde</td><td class="helio-cell">Spezifische Ellipsenbahnen um Sonne, Rotation um eigene Achse</td></tr>
+        <tr><td>Fixsterne</td><td class="geo-cell">Tägl. Drehung einer Sphäre auf der Sterne befestigt sind</td><td class="helio-cell">Ruhende Fixsterne in sehr unterschiedlichen Entfernungen</td></tr>
+      </tbody>
+    </table>
+    <div class="summary-cards" id="tab-summary">
+      <div class="sum-card geo-card">
+        <h3>🌍 Geozentrisches Weltbild</h3>
+        <ul>
+          <li>Erde als Mittelpunkt d. Universums</li>
+          <li>Planeten/Sonne auf Kristallkugeln um die Erde</li>
+          <li>Fixsterne auf äußerster Kristallkugel</li>
+          <li>Vertreter: Eudoxos, Ptolemäus, Tycho de Brahe</li>
+          <li>Gültig für über 1500 Jahre</li>
+        </ul>
+      </div>
+      <div class="sum-card helio-card">
+        <h3>☀️ Heliozentrisches Weltbild</h3>
+        <ul>
+          <li>Sonne als Mittelpunkt d. Planetensystems</li>
+          <li>Planeten auf Ellipsenbahnen um die Sonne</li>
+          <li>Sterne in unterschiedlichen Entfernungen</li>
+          <li>Planetensystem Teil d. Galaxis Milchstraße</li>
+          <li>Vertreter: Aristarch, Kopernikus, Kepler</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="position:relative;z-index:1;padding:60px 2rem;text-align:center;">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Wissen testen</span>
+      <h2 class="section-title">Quiz · Weltbilder</h2>
+      <div class="section-line"></div>
+    </div>
+    <p style="color:var(--silver);font-style:italic;margin-bottom:2rem;">Teste dein Wissen über geo- und heliozentrische Weltbilder auf Kahoot!</p>
+    <a href="https://create.kahoot.it/share/weltbilder/7c29fa34-17f2-40aa-9b47-1dc235c73f9b" target="_blank" style="display:inline-flex;align-items:center;gap:0.7rem;background:linear-gradient(135deg,#46178f,#7b3fd8);color:white;font-family:'Cinzel',serif;font-size:0.9rem;letter-spacing:0.1em;padding:1rem 2.5rem;border-radius:50px;text-decoration:none;transition:all 0.3s;box-shadow:0 4px 20px rgba(123,63,216,0.4);">
+      🎮 Kahoot Quiz starten
+    </a>
+  </div>
+</section>
+
+<footer>
+  <p>Interaktives Lernplakat · <span>Physik Thema 1</span> · Max-Josef-Stift München</p>
+  <p style="margin-top:0.8rem;font-size:0.78rem;color:rgba(184,200,232,0.6);">
+      <strong style="color:rgba(201,162,39,0.7);font-family:'Cinzel',serif;letter-spacing:0.1em;">QUELLEN</strong><br>
+      Busch, Seiten 106–115 · Abruf: April 2026<br>
+      <a href="https://www.leifiphysik.de/astronomie/planetensystem/geschichte/heliozentrisches-weltsystem" target="_blank" style="color:rgba(201,162,39,0.6);text-decoration:none;">leifiphysik.de · Heliozentrisches Weltsystem</a> · Abruf: April 2026<br>
+      <a href="https://www.leifiphysik.de/astronomie/planetensystem/geschichte/weltsysteme-im-vergleich" target="_blank" style="color:rgba(201,162,39,0.6);text-decoration:none;">leifiphysik.de · Weltsysteme im Vergleich</a> · Abruf: April 2026<br>
+      <a href="https://astrokramkiste.de/heliozentrisches-weltbild" target="_blank" style="color:rgba(201,162,39,0.6);text-decoration:none;">astrokramkiste.de · Heliozentrisches Weltbild</a> · Abruf: April 2026
+    </p>
+</footer>
+
+<script>
+(function(){
+  const canvas=document.getElementById('starfield');
+  const ctx=canvas.getContext('2d');
+  let stars=[];
+  function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+  function initStars(){ stars=[]; for(let i=0;i<250;i++) stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.4+0.2,alpha:Math.random()*0.7+0.3,delta:(Math.random()-0.5)*0.01}); }
+  function draw(){ ctx.clearRect(0,0,canvas.width,canvas.height); stars.forEach(s=>{ s.alpha+=s.delta; if(s.alpha>1||s.alpha<0.15) s.delta*=-1; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle=`rgba(200,220,255,${s.alpha})`; ctx.fill(); }); requestAnimationFrame(draw); }
+  window.addEventListener('resize',()=>{ resize(); initStars(); });
+  resize(); initStars(); draw();
+})();
+
+const tooltip=document.getElementById('tooltip');
+const geoPlanets=[
+  {name:'Mond',color:'#d0d0d0',r:38,size:7,speed:0.045,desc:'Monatl. Kreisbewegung um die Erde auf Kristallkugel.'},
+  {name:'Merkur',color:'#9e9e9e',r:65,size:5,speed:0.032,desc:'Kreisbewegung auf Epizyklus-Deferent-System um Erde.'},
+  {name:'Venus',color:'#e8a87c',r:85,size:7,speed:0.022,desc:'Tägl. Kreisbewegung via Sphären gebunden um Erde.'},
+  {name:'Sonne',color:'#ffd700',r:108,size:14,speed:0.015,desc:'Jährliche Kreisbewegung auf Sphäre um die Erde.'},
+  {name:'Mars',color:'#c1440e',r:125,size:6,speed:0.010,desc:'Spezifische Kreisbewegung via mehrerer Sphären um Erde.'},
+  {name:'Jupiter',color:'#c88b3a',r:142,size:9,speed:0.006,desc:'Langsame Kreisbewegung auf Sphäre um die Erde.'},
+  {name:'Saturn',color:'#e4d191',r:160,size:9,speed:0.004,desc:'Äußerste der bekannten Planeten-Sphären um die Erde.'},
+];
+const helioPlanets=[
+  {name:'Merkur',color:'#9e9e9e',r:35,size:5,speed:0.06,desc:'Schnellste Ellipsenbahn um die Sonne (innerster Planet).'},
+  {name:'Venus',color:'#e8a87c',r:55,size:7,speed:0.042,desc:'Ellipsenbahn um Sonne; rotiert rückläufig um eigene Achse.'},
+  {name:'Erde',color:'#2e86ab',r:75,size:8,speed:0.030,desc:'Jährl. Ellipsenbewegung um Sonne, tägl. Rotation.'},
+  {name:'Mond',color:'#d0d0d0',r:75,size:5,speed:0.120,desc:'Monatl. Ellipsenbewegung um Erde mit großer Abweichung.',moon:true,hostIndex:2},
+  {name:'Mars',color:'#c1440e',r:100,size:6,speed:0.020,desc:'Ellipsenbahn um Sonne; rotiert um eigene Achse.'},
+  {name:'Jupiter',color:'#c88b3a',r:125,size:10,speed:0.010,desc:'Größter Planet; Ellipsenbahn, Rotation um eigene Achse.'},
+  {name:'Saturn',color:'#e4d191',r:148,size:9,speed:0.007,desc:'Bekannt für Ringe; Ellipsenbahn um Sonne.'},
+];
+const geoState={speed:1,angles:geoPlanets.map(()=>Math.random()*Math.PI*2)};
+const helioState={speed:1,angles:helioPlanets.map(()=>Math.random()*Math.PI*2)};
+let geoEls=[],helioEls=[];
+
+function lighten(hex){ const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16); return `rgb(${Math.min(255,r+80)},${Math.min(255,g+80)},${Math.min(255,b+80)})`; }
+function showTooltip(e,name,desc){ tooltip.innerHTML=`<strong>${name}</strong>${desc}`; tooltip.style.display='block'; }
+function moveTooltip(e){ tooltip.style.left=(e.clientX+16)+'px'; tooltip.style.top=(e.clientY+16)+'px'; }
+function hideTooltip(){ tooltip.style.display='none'; }
+
+function buildModel(canvasId,planets,state,elArr){
+  const container=document.getElementById(canvasId);
+  planets.forEach((p,i)=>{
+    if(!p.moon){ const ring=document.createElement('div'); ring.className='orbit-ring'; ring.style.width=p.r*2+'px'; ring.style.height=p.r*2+'px'; container.appendChild(ring); }
+    const dot=document.createElement('div'); dot.className='planet-dot';
+    dot.style.width=p.size*2+'px'; dot.style.height=p.size*2+'px';
+    dot.style.background=`radial-gradient(circle at 35% 35%,${lighten(p.color)},${p.color})`;
+    dot.style.boxShadow=`0 0 6px ${p.color}88`; dot.style.color=p.color;
+    dot.addEventListener('mouseenter',e=>showTooltip(e,p.name,p.desc));
+    dot.addEventListener('mousemove',moveTooltip);
+    dot.addEventListener('mouseleave',hideTooltip);
+    container.appendChild(dot); elArr.push(dot);
+  });
+}
+
+function animateModel(planets,state,elArr,cx,cy){
+  planets.forEach((p,i)=>{
+    if(state.speed!==0) state.angles[i]+=p.speed*state.speed*0.016;
+    let x,y;
+    if(p.moon){ const host=planets[p.hostIndex]; const hx=cx+Math.cos(state.angles[p.hostIndex])*host.r; const hy=cy+Math.sin(state.angles[p.hostIndex])*host.r; x=hx+Math.cos(state.angles[i])*14; y=hy+Math.sin(state.angles[i])*14; }
+    else{ x=cx+Math.cos(state.angles[i])*p.r; y=cy+Math.sin(state.angles[i])*p.r; }
+    elArr[i].style.left=x+'px'; elArr[i].style.top=y+'px';
+  });
+}
+
+buildModel('geo-canvas',geoPlanets,geoState,geoEls);
+buildModel('helio-canvas',helioPlanets,helioState,helioEls);
+
+const geoCenter=document.querySelector('#geo-canvas .geo-center');
+geoCenter.addEventListener('mouseenter',e=>showTooltip(e,'Erde','Unbewegliches Zentrum des Universums im geozentrischen Modell.'));
+geoCenter.addEventListener('mousemove',moveTooltip); geoCenter.addEventListener('mouseleave',hideTooltip);
+const helioCenter=document.querySelector('#helio-canvas .helio-center');
+helioCenter.addEventListener('mouseenter',e=>showTooltip(e,'Sonne','Zentrum des Planetensystems – in Ruhe, rotiert nur um sich selbst.'));
+helioCenter.addEventListener('mousemove',moveTooltip); helioCenter.addEventListener('mouseleave',hideTooltip);
+
+let last=performance.now();
+function loop(now){ const dt=(now-last)/16; last=now; animateModel(geoPlanets,geoState,geoEls,140,140); animateModel(helioPlanets,helioState,helioEls,140,140); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+window.setSpeed=function(model,spd,btn){
+  if(model==='geo') geoState.speed=spd;
+  if(model==='helio') helioState.speed=spd;
+  btn.closest('.controls').querySelectorAll('.ctrl-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+};
+
+const tlItems=document.querySelectorAll('.tl-item');
+const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); }); },{threshold:0.2});
+tlItems.forEach(it=>obs.observe(it));
+window.toggleDetail=function(el){ const detail=el.querySelector('.tl-detail'); const dot=el.closest('.tl-item').querySelector('.tl-dot'); detail.classList.toggle('open'); dot.classList.toggle('active'); };
+window.showTab=function(tab,btn){ document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.getElementById('tab-table').classList.toggle('active',tab==='table'); document.getElementById('tab-summary').classList.toggle('active',tab==='summary'); };
+
+
+</script>
+</body>
+</html>
